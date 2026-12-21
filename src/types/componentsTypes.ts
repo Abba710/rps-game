@@ -1,1 +1,1 @@
-export type NavType = "home" | "settings";
+export type NavType = "Arena" | "Settings";

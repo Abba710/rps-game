@@ -1,29 +1,43 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "@/App.css";
-import { Header } from "@/components/header";
 import type { NavType } from "./types/componentsTypes";
-import { MoveSelection } from "@/components/bottom";
-import { Arena } from "./components/arena";
+
+import { Navigation } from "@/components/navigation";
+import { ArenaPage } from "./pages/arena-page";
+import { motion, AnimatePresence } from "motion/react";
+import { SettingsPage } from "@/pages/settings-page";
+
 function App() {
-  const [page, setPage] = useState<NavType>("home");
+  const [page, setPage] = useState<NavType>("Arena");
+
+  const pages = {
+    Arena: ArenaPage,
+    Settings: SettingsPage,
+  };
+
+  const ActivePage = pages[page] ?? pages.Arena;
+
+  useEffect(() => {
+    console.log("page:", page);
+    console.log("keys:", Object.keys(pages));
+    console.log("match:", pages[page]);
+  }, [page]);
+
   return (
-    <div className="w-full h-full p-12 overflow-hidden">
-      <Header setPage={setPage} />
-      <Arena></Arena>
-      <MoveSelection
-        moves={[
-          "rock",
-          "paper",
-          "scissors",
-          "fire",
-          "water",
-          "air",
-          "sponge",
-          "wolf",
-          "tree",
-          "human",
-        ]}
-      />{" "}
+    <div className="flex flex-col justify-between items-center w-full h-full p-12 gap-8 overflow-hidden">
+      <Navigation setPage={setPage} />
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={page}
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -20 }}
+          transition={{ duration: 0.2 }}
+          className="w-full h-full flex flex-col justify-center items-center"
+        >
+          <ActivePage />
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }
