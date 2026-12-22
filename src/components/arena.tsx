@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { SakugaButton } from "@/components/sakuga/vfxbutton";
 import { usePlayerMoveStore } from "@/store/move-stage-store";
 import { useReady } from "@/hooks/useReady";
-
+import { SakugaToast, type SakugaToastHandle } from "./sakuga/vfxtoast";
+import { useRef } from "react";
 const ICON_BOX =
   "my-5 flex aspect-square max-h-40 items-center justify-center border-2 text-6xl font-black italic sm:my-8 sm:text-8xl [&_svg]:h-[1em] [&_svg]:w-[1em]";
 
@@ -19,6 +20,8 @@ const TAUNTS = [
 ];
 
 export function Arena() {
+  const toastRef = useRef<SakugaToastHandle>(null);
+
   const move = usePlayerMoveStore((state) => state.selectedMove);
   const pcMove = usePlayerMoveStore((state) => state.selectedPCMove);
   const moves = usePlayerMoveStore((state) => state.moves);
@@ -64,6 +67,11 @@ export function Arena() {
     cpuDot: hasMove ? "animate-pulse" : "opacity-40",
     taunt: hasMove ? taunt : "",
     tauntAnim: hasMove ? "arena-slam" : "invisible",
+  };
+
+  const handleClick = () => {
+    const result = handlePlayClick(shown, pcShown);
+    if (playButton === "Ready") toastRef.current?.show(result);
   };
 
   return (
@@ -182,11 +190,11 @@ export function Arena() {
           </div>
         </div>
       </div>
-
+      <SakugaToast toastRef={toastRef} />
       <SakugaButton
         disabled={playButton === "Waiting"}
         onClick={() => {
-          handlePlayClick("Ready", shown, pcShown);
+          handleClick();
         }}
       >
         {playButton}

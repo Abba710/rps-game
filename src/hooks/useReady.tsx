@@ -1,28 +1,53 @@
 import { usePlayerMoveStore } from "@/store/move-stage-store";
 import { usePlayButtonStore } from "@/store/play-stage-stor";
 import type { MoveType } from "@/types/gameTypes";
+import { determineResult } from "@/domain/determine-result";
+import { useScoreStore } from "@/store/score-store";
 
-// 1. кнопка реди меняется на waiting и блокирется
-// 2. кнопки выбора так же блокируются
-// 3. Компьютер выбирает 1 из 3х форм
+const getWinner = (result: "Draw" | "CPU Wins" | "Player Wins") => {
+  if (result === "Draw") return;
+  if (result === "CPU Wins") {
+    useScoreStore.getState().increasePCScore();
+    return;
+  }
+  useScoreStore.getState().increasePlayerScore();
+  return;
+};
+
 export function useReady() {
+  const moves = usePlayerMoveStore((state) => state.moves);
   const setMove = usePlayerMoveStore((state) => state.setMove);
   const setStage = usePlayerMoveStore((state) => state.setStage);
+  const setPcMove = usePlayerMoveStore((state) => state.setPcMove);
   const playButton = usePlayButtonStore((state) => state.playButton);
   const setPlayButton = usePlayButtonStore((state) => state.setPlayButton);
-  const setPcMove = usePlayerMoveStore((state) => state.setPcMove);
 
-  const handlePlayClick = (
-    playButton: "Ready" | "Waiting" | "Play Again",
-    shown: MoveType,
-    randomCpu: MoveType,
-  ) => {
-    if (playButton === "Ready") {
-      setPlayButton("Waiting");
-      setMove(shown);
-      setPcMove(randomCpu);
-      setStage("READY");
-    }
+  const resetRound = () => {
+    usePlayerMoveStore.setState(usePlayerMoveStore.getInitialState());
+    usePlayButtonStore.setState(usePlayButtonStore.getInitialState());
   };
+
+  const handlePlayClick = (shown: MoveType, randomCpu: MoveType) => {
+    if (playButton === "Play Again") {
+      resetRound();
+      return;
+    }
+    if (playButton !== "Ready") return;
+
+    setPlayButton("Waiting");
+    setMove(shown);
+    setPcMove(randomCpu);
+    const moveData = {
+      player: { move_index: moves.indexOf(shown) },
+      pc: { move_index: moves.indexOf(randomCpu) },
+      moves_lenght: moves.length,
+    };
+    setStage("READY");
+    const result = determineResult(moveData);
+    getWinner(result);
+    setPlayButton("Play Again");
+    return result;
+  };
+
   return { playButton, handlePlayClick };
 }

@@ -1,17 +1,17 @@
-import type { MoveType } from "@/types/gameTypes";
+type MoveData = {
+  player: { move_index: number };
+  pc: { move_index: number };
+  moves_lenght: number;
+};
 
-interface DetermineResultInterface {
-  playerMove: MoveType;
-  pcMove: MoveType;
-  moves: MoveType[];
-}
+export function determineResult(moveData: MoveData) {
+  const { player, pc, moves_lenght } = moveData;
+  const pi = player.move_index;
+  const pci = pc.move_index;
+  const ml = moves_lenght;
 
-export function determineResult({
-  playerMove,
-  pcMove,
-  moves,
-}: DetermineResultInterface) {
-  const a = moves.indexOf(playerMove);
-  const b = moves.indexOf(pcMove);
-  if (a === 0 && b === -1) return "PC WINS";
+  if (pi === -1 || pci === -1) return;
+  if (pi === pci) return "Draw";
+
+  return (pi + 1) % ml === pci ? "CPU Wins" : "Player Wins";
 }

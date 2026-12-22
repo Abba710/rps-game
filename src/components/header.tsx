@@ -1,15 +1,4 @@
-type InfoProps = {
-  roundCount: number;
-  playerCount: number;
-  pcCount: number;
-};
-
-type HeaderProps = {
-  roundCount?: number;
-  playerCount?: number;
-  pcCount?: number;
-};
-
+import { useScoreStore } from "@/store/score-store";
 const border = "sk-border";
 
 function AppTitle() {
@@ -24,7 +13,9 @@ function AppTitle() {
   );
 }
 
-function Info({ roundCount, playerCount, pcCount }: InfoProps) {
+function Info() {
+  const playerScore = useScoreStore((state) => state.playerScore);
+  const pcScore = useScoreStore((state) => state.pcScore);
   return (
     <section
       aria-label="Match status"
@@ -36,35 +27,26 @@ function Info({ roundCount, playerCount, pcCount }: InfoProps) {
           ROUND
         </span>
         <span className="font-['Nunito_Sans'] text-xl font-black italic leading-none sm:text-2xl">
-          {String(roundCount).padStart(2, "0")}
+          {playerScore + pcScore}
         </span>
       </div>
 
       <div className="h-9 w-px bg-current opacity-20" />
 
       <div className="flex items-center gap-3 font-['Nunito_Sans'] text-xl font-black italic sm:text-2xl">
-        <span>{playerCount}</span>
+        <span>{playerScore}</span>
         <span className="text-sm opacity-40">:</span>
-        <span>{pcCount}</span>
+        <span>{pcScore}</span>
       </div>
     </section>
   );
 }
 
-export function Header({
-  roundCount = 7,
-  playerCount = 3,
-  pcCount = 4,
-}: HeaderProps) {
+export function Header() {
   return (
     <header className="flex min-h-24 w-full items-center justify-between gap-3 px-5 sm:px-12 lg:px-20">
       <AppTitle />
-
-      <Info
-        roundCount={roundCount}
-        playerCount={playerCount}
-        pcCount={pcCount}
-      />
+      <Info />
     </header>
   );
 }
