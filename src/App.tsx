@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import "@/App.css";
 import type { NavType } from "./types/componentsTypes";
 
@@ -16,12 +16,6 @@ function App() {
   };
 
   const ActivePage = pages[page] ?? pages.Arena;
-
-  useEffect(() => {
-    console.log("page:", page);
-    console.log("keys:", Object.keys(pages));
-    console.log("match:", pages[page]);
-  }, [page]);
 
   return (
     <div className="flex flex-col justify-between items-center w-full h-full p-12 gap-8 overflow-hidden">

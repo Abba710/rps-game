@@ -7,7 +7,6 @@ import { resolve } from "node:path";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
-    tsconfigPaths: true,
     alias: {
       "@": resolve(import.meta.dirname, "./src"),
     },

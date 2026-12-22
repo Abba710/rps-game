@@ -6,24 +6,10 @@ export function ArenaPage() {
   return (
     <>
       <Header />
-      <div className="flex w-[60%] h-[70%] items-center justify-center">
+      <div className="flex w-[60%] h-[75%] justify-center">
         <Arena></Arena>
       </div>
-      <MoveSelection
-        moves={[
-          "r",
-          "paper",
-          "scissors",
-          "fire",
-          "water",
-          "air",
-          "sponge",
-          "wolf",
-          "tree",
-          "human",
-          "asdasdsadasdasdasdasdasdadasdad",
-        ]}
-      />
+      <MoveSelection />
     </>
   );
 }

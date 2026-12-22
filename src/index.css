@@ -9,7 +9,16 @@ body,
   height: 100%;
   width: 100%;
 }
-
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: radial-gradient(currentColor 1px, transparent 1px);
+  background-size: 12px 12px;
+}
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
@@ -249,4 +258,113 @@ body,
   border: var(--sk-bw) solid var(--sk-btn-line);
   border-radius: var(--sk-r);
   box-shadow: var(--sk-btn-sh);
+}
+@keyframes arena-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+}
+@keyframes arena-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+@keyframes arena-slam {
+  0% {
+    opacity: 0;
+    transform: scale(1.9) rotate(-12deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.9) rotate(3deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+@keyframes arena-name {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes arena-clash {
+  0% {
+    opacity: 0.6;
+    transform: translateY(-50%) rotate(45deg) scale(0.5);
+  }
+  100% {
+    opacity: 0.1;
+    transform: translateY(-50%) rotate(45deg) scale(1);
+  }
+}
+
+.arena-from-left {
+  animation: arena-from-left 0.4s ease-out backwards;
+}
+.arena-from-right {
+  animation: arena-from-right 0.4s ease-out backwards;
+}
+.arena-slam {
+  display: inline-flex;
+  animation: arena-slam 0.35s ease-out;
+}
+.arena-name {
+  display: inline-block;
+  animation: arena-name 0.25s ease-out;
+}
+.arena-clash {
+  opacity: 0.1;
+  transform: translateY(-50%) rotate(45deg);
+  animation: arena-clash 0.45s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arena-from-left,
+  .arena-from-right,
+  .arena-slam,
+  .arena-name,
+  .arena-clash {
+    animation: none;
+  }
+}
+
+/* Перебор и выбор хода. scale не конфликтует с translate из Tailwind */
+@keyframes arena-flip {
+  from {
+    opacity: 0.3;
+    transform: translateY(-14px);
+  }
+}
+@keyframes arena-pick {
+  0% {
+    scale: 1;
+    box-shadow: 0 0 0 0 rgb(56 189 248 / 0.8);
+  }
+  40% {
+    scale: 1.18;
+  }
+  70% {
+    scale: 0.96;
+  }
+  100% {
+    scale: 1;
+    box-shadow: 0 0 0 14px rgb(56 189 248 / 0);
+  }
+}
+.arena-flip {
+  display: inline-flex;
+  animation: arena-flip 0.12s ease-out;
+}
+.arena-pick {
+  animation: arena-pick 0.45s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arena-flip,
+  .arena-pick {
+    animation: none;
+  }
 }

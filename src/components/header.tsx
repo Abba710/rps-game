@@ -57,7 +57,7 @@ export function Header({
   pcCount = 4,
 }: HeaderProps) {
   return (
-    <header className="flex min-h-24 w-full items-center justify-between gap-3 px-5 py-5 sm:px-12 lg:px-20">
+    <header className="flex min-h-24 w-full items-center justify-between gap-3 px-5 sm:px-12 lg:px-20">
       <AppTitle />
 
       <Info

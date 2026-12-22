@@ -1,47 +1,57 @@
+"use client";
+
 import { SakugaButton } from "@/components/sakuga/vfxbutton";
-import type { Dispatch, SetStateAction } from "react";
-import { useRef, useState } from "react";
-type MoveSelectionProps = {
-  moves: string[];
-  onSelectMove?: (move: string) => void;
-  onPast?: () => void;
-  onNext?: () => void;
-  canGoPast?: boolean;
-  canGoNext?: boolean;
-};
+import { usePlayerMoveStore } from "@/store/move-stage-store";
+import { useEffect, useRef, useState } from "react";
 
-type handleMove = {
-  offset: number;
-  setOffset: Dispatch<SetStateAction<number>>;
-  n: number;
-};
+const STEP = 100;
 
-export function MoveSelection({
-  moves,
-  onSelectMove,
-  onPast,
-  onNext,
-  canGoPast = true,
-  canGoNext = true,
-}: MoveSelectionProps) {
-  const [offset, setOffset] = useState(0);
+export function MoveSelection() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const totalWidth = moves.reduce(
-    (sum, word) => sum + word.length * 15 + 45,
-    0,
-  );
-  const containerWidth = containerRef.current?.clientWidth ?? 0;
-  const maxOffset = totalWidth - containerWidth;
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [offset, setOffset] = useState(0);
+  const [maxOffset, setMaxOffset] = useState(0);
+  const moves = usePlayerMoveStore((state) => state.moves);
+  const selectedMove = usePlayerMoveStore((state) => state.selectedMove);
+  const selectMove = usePlayerMoveStore((state) => state.setMove);
+  const stage = usePlayerMoveStore((state) => state.stage);
+  const isLocked = stage === "READY";
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const track = trackRef.current;
+    if (!container || !track) return;
+    const observer = new ResizeObserver(() => {
+      const max = Math.max(track.offsetWidth - container.clientWidth, 0);
+      setMaxOffset(max);
+      setOffset((value) => Math.min(value, max));
+    });
+    observer.observe(container);
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, []);
+
+  const items = moves.map((move) => {
+    const isSelected = selectedMove?.id === move.id;
+    return {
+      move,
+      isSelected,
+      wrapClass: isSelected
+        ? "arena-pick -translate-y-1"
+        : selectedMove
+          ? "opacity-60 hover:opacity-100"
+          : "",
+    };
+  });
+
   return (
     <footer
       aria-label="Move selection dock"
-      className="flex w-full overflow-hidden items-center justify-center gap-3 sm:gap-4 px-6 sm:px-12 lg:px-20 py-5 select-none"
+      className="flex w-full select-none items-center justify-center gap-3 px-3 py-5 sm:gap-4 sm:px-12 lg:px-20"
     >
       <SakugaButton
-        onClick={() => {
-          // Navigate to previous moves page
-          setOffset(Math.max(offset - 100, 0));
-        }}
+        onClick={() => setOffset(Math.max(offset - STEP, 0))}
+        disabled={offset <= 0}
         variant="secondary"
         className="shrink-0"
         aria-label="Previous moves"
@@ -51,35 +61,36 @@ export function MoveSelection({
 
       <div
         ref={containerRef}
-        className="overflow-hidden max-w-full sm:max-w-2xl sk-border"
+        className="sk-border min-w-0 max-w-full overflow-clip sm:max-w-2xl"
       >
         <div
+          ref={trackRef}
           role="group"
           aria-label="Available moves"
-          className="flex items-center gap-2.5 max-w-full sm:max-w-2xl px-4 py-3  text-[var(--sk-ink)] shadow-[var(--sk-btn-sh)]"
-          style={{ transform: `translateX(-${offset}px` }}
+          className="mx-auto flex w-max items-center gap-2.5 px-4 py-3 text-[var(--sk-ink)] transition-transform duration-300 ease-out motion-reduce:transition-none"
+          style={{ transform: `translateX(-${offset}px)` }}
         >
-          {moves.map((move) => (
-            <SakugaButton
-              key={move}
-              onClick={() => {
-                // Trigger selected player move
-                onSelectMove?.(move);
-              }}
-              className="shrink-0"
+          {items.map(({ move, isSelected, wrapClass }) => (
+            <div
+              key={move.id}
+              aria-current={isSelected}
+              className={`shrink-0 transition-all duration-200 motion-reduce:transition-none ${wrapClass}`}
             >
-              {move}
-            </SakugaButton>
+              <SakugaButton
+                disabled={isLocked}
+                onClick={() => selectMove(move)}
+              >
+                {move.name}
+              </SakugaButton>
+            </div>
           ))}
         </div>
       </div>
+
       <SakugaButton
-        onClick={() => {
-          // Navigate to next moves page
-          setOffset(Math.min(offset + 100, maxOffset));
-        }}
+        onClick={() => setOffset(Math.min(offset + STEP, maxOffset))}
+        disabled={offset >= maxOffset}
         variant="secondary"
-        disabled={!canGoNext}
         className="shrink-0"
         aria-label="Next moves"
       >
