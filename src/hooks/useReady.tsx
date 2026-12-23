@@ -23,7 +23,9 @@ export function useReady() {
   const setPlayButton = usePlayButtonStore((state) => state.setPlayButton);
 
   const resetRound = () => {
-    usePlayerMoveStore.setState(usePlayerMoveStore.getInitialState());
+    usePlayerMoveStore.getState().setMove(null);
+    usePlayerMoveStore.getState().setPcMove(null);
+    usePlayerMoveStore.getState().setStage("THINKING");
     usePlayButtonStore.setState(usePlayButtonStore.getInitialState());
   };
 
@@ -42,6 +44,14 @@ export function useReady() {
       pc: { move_index: moves.indexOf(randomCpu) },
       moves_lenght: moves.length,
     };
+    console.log(moves);
+    console.log(
+      moves.map((move, index) => ({
+        index,
+        id: move.id,
+        label: move.label,
+      })),
+    );
     setStage("READY");
     const result = determineResult(moveData);
     getWinner(result);

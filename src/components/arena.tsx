@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { SakugaButton } from "@/components/sakuga/vfxbutton";
 import { usePlayerMoveStore } from "@/store/move-stage-store";
 import { useReady } from "@/hooks/useReady";
-import { SakugaToast, type SakugaToastHandle } from "./sakuga/vfxtoast";
+import { SakugaToast } from "./sakuga/vfxtoast";
 import { useRef } from "react";
 const ICON_BOX =
   "my-5 flex aspect-square max-h-40 items-center justify-center border-2 text-6xl font-black italic sm:my-8 sm:text-8xl [&_svg]:h-[1em] [&_svg]:w-[1em]";
@@ -20,7 +20,7 @@ const TAUNTS = [
 ];
 
 export function Arena() {
-  const toastRef = useRef<SakugaToastHandle>(null);
+  const toastRef = useRef(null);
 
   const move = usePlayerMoveStore((state) => state.selectedMove);
   const pcMove = usePlayerMoveStore((state) => state.selectedPCMove);
@@ -58,10 +58,10 @@ export function Arena() {
     playerKey: move?.id ?? `random-${tick}`,
     playerAnim: hasMove ? "arena-slam" : "arena-flip",
     live: hasMove ? ("polite" as const) : ("off" as const),
-    moveName: shown?.name ?? "RANDOM",
+    moveName: shown?.label ?? "RANDOM",
     playerIcon: PlayerIcon ? <PlayerIcon /> : "?",
     cpuKey: pcShown?.id ?? `random-${tick}`,
-    cpuName: pcShown?.name ?? "RANDOM",
+    cpuName: pcShown?.label ?? "RANDOM",
     cpuIcon: CpuIcon ? <CpuIcon /> : "?",
     cpuStatus: hasMove ? "THINKING" : "READY",
     cpuDot: hasMove ? "animate-pulse" : "opacity-40",

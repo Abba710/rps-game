@@ -9,6 +9,7 @@ body,
   height: 100%;
   width: 100%;
 }
+
 body::before {
   content: "";
   position: fixed;
@@ -19,6 +20,7 @@ body::before {
   background-image: radial-gradient(currentColor 1px, transparent 1px);
   background-size: 12px 12px;
 }
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
@@ -142,9 +144,6 @@ body::before {
   }
 }
 
-/* ============================================================
-   THEME TOKENS — единый источник правды (комиксная палитра)
-   ============================================================ */
 :root {
   /* Surface */
   --background: #ffffff;
@@ -351,6 +350,7 @@ body::before {
   }
   100% {
     scale: 1;
+
     box-shadow: 0 0 0 14px rgb(56 189 248 / 0);
   }
 }
@@ -367,4 +367,19 @@ body::before {
   .arena-pick {
     animation: none;
   }
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--sk-ink);
+  border-radius: var(--ds-r-full);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ds-b-lg);
 }

@@ -80,7 +80,7 @@ export function MoveSelection() {
                 disabled={isLocked}
                 onClick={() => selectMove(move)}
               >
-                {move.name}
+                {move.label}
               </SakugaButton>
             </div>
           ))}
