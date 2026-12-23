@@ -1,6 +1,7 @@
 "use client";
 
 import { SakugaButton } from "@/components/sakuga/vfxbutton";
+import { SakugaToast } from "../sakuga/vfxtoast";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 type MoveContextMenuProps = {
@@ -15,6 +16,7 @@ type MoveContextMenuProps = {
 export function MoveContextMenu(props: MoveContextMenuProps) {
   const { x, y, label, onRename, onDelete, onClose } = props;
   const panelRef = useRef<HTMLDivElement>(null);
+  const toastRef = useRef(null);
   const [draft, setDraft] = useState(label);
   const [isRenaming, setIsRenaming] = useState(false);
 
@@ -61,12 +63,19 @@ export function MoveContextMenu(props: MoveContextMenuProps) {
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={handleInputKey}
           onFocus={(event) => event.target.select()}
-          className="sk-border w-full bg-transparent px-3 py-2 text-sm font-bold"
+          className="sk-border w-[150px] bg-transparent px-3 py-2 text-sm font-bold"
         />
-        <SakugaButton onClick={save}>Save</SakugaButton>
+        <SakugaButton
+          onClick={() => {
+            (save(), toastRef.current?.show("New Label Saved"));
+          }}
+        >
+          Save
+        </SakugaButton>
         <SakugaButton variant="secondary" onClick={onClose}>
           Cancel
         </SakugaButton>
+        <SakugaToast toastRef={toastRef} />
       </>
     );
   }
@@ -75,7 +84,7 @@ export function MoveContextMenu(props: MoveContextMenuProps) {
     <>
       <div
         aria-hidden="true"
-        className="fixed inset-0 z-40"
+        className="fixed inset-0 z-40 w-[200px]"
         onPointerDown={onClose}
         onContextMenu={(event) => event.preventDefault()}
       />
@@ -86,13 +95,14 @@ export function MoveContextMenu(props: MoveContextMenuProps) {
         tabIndex={-1}
         onKeyDown={handlePanelKey}
         style={position}
-        className="sk-border arena-pick fixed z-50 flex w-64 flex-col gap-2 bg-[var(--sk-card)] p-3 text-[var(--sk-ink)] outline-none"
+        className="sk-border arena-pick fixed z-50 flex flex flex-col gap-2 bg-[var(--sk-card)] p-3 text-[var(--sk-ink)] outline-none"
       >
         <span className="truncate text-xs font-black tracking-widest opacity-50">
           {label}
         </span>
         {body}
       </div>
+      <SakugaToast toastRef={toastRef}></SakugaToast>
     </>
   );
 }

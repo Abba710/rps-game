@@ -13,7 +13,10 @@ export function SakugaToast({ toastRef }) {
       ref={elementRef}
       style={{
         position: "fixed",
-        top: "144px",
+        top: "110px",
+        left: "50%",
+        transform: "translateX(-50%)",
+        zIndex: 99999,
       }}
     />
   );

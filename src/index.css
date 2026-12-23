@@ -383,3 +383,42 @@ body::before {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--ds-b-lg);
 }
+
+sakuga-button {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+sakuga-button::part(button) {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 40px;
+  padding: 0 16px;
+
+  font:
+    800 12px/1.1 "Avenir Next",
+    "Nunito",
+    sans-serif;
+  letter-spacing: 0.06em;
+
+  white-space: nowrap;
+  transition:
+    opacity 180ms ease,
+    filter 180ms ease;
+}
+
+sakuga-button::part(button):hover {
+  filter: brightness(1.12);
+}
+
+sakuga-button[data-block] {
+  display: block;
+  width: 100%;
+}
+
+sakuga-button[data-block]::part(button) {
+  width: 100%;
+}

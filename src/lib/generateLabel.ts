@@ -1,5 +1,5 @@
-function genName() {
-  const onsets = [
+function genName(): string {
+  const onsets: string[] = [
     "b",
     "d",
     "g",
@@ -20,8 +20,10 @@ function genName() {
     "sy",
     "ty",
   ];
-  const nuclei = ["a", "e", "o", "ae", "io", "ia", "a", "e"];
-  const codas = [
+
+  const nuclei: string[] = ["a", "e", "o", "ae", "io", "ia", "a", "e"];
+
+  const codas: string[] = [
     "on",
     "ax",
     "ar",
@@ -35,7 +37,9 @@ function genName() {
     "thor",
     "xes",
   ];
-  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+  const pick = <T>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
+
   return (
     pick(onsets) +
     pick(nuclei) +
@@ -45,10 +49,10 @@ function genName() {
   ).replace(/^./, (c) => c.toUpperCase());
 }
 
-const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const pick = <T>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
 
-const RULES = [() => `${genName()}`];
+const RULES: (() => string)[] = [() => genName()];
 
-export function generateEpicLabel() {
+export function generateEpicLabel(): string {
   return pick(RULES)();
 }
