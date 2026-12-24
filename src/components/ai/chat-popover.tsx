@@ -18,12 +18,21 @@ import {
   useAiSupportChat,
   type ChatHistoryMessage,
 } from "@/hooks/use-ai-support-chat";
+import type { MoveType } from "@/types/gameTypes";
 
 type AiSupportChatProps = {
-  onSendMessage?: (history: ChatHistoryMessage[]) => Promise<string>;
+  moves: MoveType[];
+  onSendMessage: (
+    history: ChatHistoryMessage[],
+    movesText: string,
+  ) => Promise<string>;
 };
 
-export function AiSupportChat({ onSendMessage }: AiSupportChatProps) {
+export function AiSupportChat({ moves, onSendMessage }: AiSupportChatProps) {
+  const movesText = moves
+    .map((move, index) => `${index}. ${move.label} (id: ${move.id})`)
+    .join("\n");
+
   const {
     open,
     setOpen,
@@ -35,14 +44,14 @@ export function AiSupportChat({ onSendMessage }: AiSupportChatProps) {
     messagesEndRef,
     handleSend,
     handleInputKeyDown,
-  } = useAiSupportChat({ onSendMessage });
+  } = useAiSupportChat({ onSendMessage, movesText });
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         className="fixed bottom-6 right-11 z-50"
         render={
-          <button type="button">
+          <button type="button" aria-label="Open game assistant">
             <SakugaTooltip />
           </button>
         }
@@ -77,6 +86,7 @@ export function AiSupportChat({ onSendMessage }: AiSupportChatProps) {
           </div>
 
           <Button
+            type="button"
             variant="ghost"
             size="icon"
             onClick={() => setOpen(false)}
@@ -88,7 +98,12 @@ export function AiSupportChat({ onSendMessage }: AiSupportChatProps) {
         </div>
 
         {/* Messages */}
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
+        <div
+          role="log"
+          aria-live="polite"
+          aria-relevant="additions"
+          className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4"
+        >
           {dialog.map((item) => {
             const isUser = item.role === "user";
 
@@ -118,7 +133,7 @@ export function AiSupportChat({ onSendMessage }: AiSupportChatProps) {
 
                 <MessageContent className="min-w-0">
                   <Bubble
-                    variant={isUser ? "muted" : "muted"}
+                    variant="muted"
                     className={`sk-border rounded-xl ${
                       isUser
                         ? "border-sky-400/20 bg-sky-500/10"
@@ -166,7 +181,9 @@ export function AiSupportChat({ onSendMessage }: AiSupportChatProps) {
         {/* Input */}
         <div className="sk-border shrink-0 border-x-0 border-b-0 p-3">
           {error && (
-            <p className="mb-2 text-xs font-bold text-rose-400">{error}</p>
+            <p role="alert" className="mb-2 text-xs font-bold text-rose-400">
+              {error}
+            </p>
           )}
 
           <div className="flex items-center gap-2">
@@ -189,14 +206,14 @@ export function AiSupportChat({ onSendMessage }: AiSupportChatProps) {
               disabled={!message.trim() || isSending}
               onClick={() => void handleSend()}
               aria-label="Send message"
-              className="size-10 sk-border rounded-full shrink-0 bg-sky-500/15 text-sky-400 transition-all hover:bg-sky-500/25 hover:text-sky-300"
+              className="sk-border size-10 shrink-0 rounded-full bg-sky-500/15 text-sky-400 transition-all hover:bg-sky-500/25 hover:text-sky-300"
             >
               <Send className="size-4" />
             </Button>
           </div>
 
           <p className="mt-2 text-center text-[9px] font-black tracking-[0.15em] opacity-30">
-            ENTER TO SEND · SHIFT + ENTER FOR NEW LINE
+            ENTER TO SEND
           </p>
         </div>
       </PopoverContent>

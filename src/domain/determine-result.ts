@@ -4,14 +4,30 @@ type MoveData = {
   moves_lenght: number;
 };
 
-export function determineResult(moveData: MoveData) {
-  const { player, pc, moves_lenght } = moveData;
+export function determineResult(
+  moveData: MoveData,
+): "Draw" | "Player Wins" | "CPU Wins" | undefined {
+  const { player, pc, moves_lenght: ml } = moveData;
   const pi = player.move_index;
   const pci = pc.move_index;
-  const ml = moves_lenght;
 
-  if (pi === -1 || pci === -1) return;
+  if (!Number.isInteger(ml) || ml < 3 || ml % 2 === 0) return;
+
+  if (
+    !Number.isInteger(pi) ||
+    !Number.isInteger(pci) ||
+    pi < 0 ||
+    pci < 0 ||
+    pi >= ml ||
+    pci >= ml
+  ) {
+    return;
+  }
+
   if (pi === pci) return "Draw";
 
-  return (pi + 1) % ml === pci ? "CPU Wins" : "Player Wins";
+  const distance = (pi - pci + ml) % ml;
+  const half = (ml - 1) / 2;
+
+  return distance <= half ? "Player Wins" : "CPU Wins";
 }

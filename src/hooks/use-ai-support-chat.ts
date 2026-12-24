@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
-
+import type { MoveType } from "@/types/gameTypes";
+export type GameContext = {
+  moves: MoveType[];
+  rules: string;
+};
 export type MessageRole = "user" | "assistant";
 
 export type ChatMessage = {
@@ -13,7 +17,11 @@ export type ChatMessage = {
 export type ChatHistoryMessage = Pick<ChatMessage, "role" | "content">;
 
 type UseAiSupportChatProps = {
-  onSendMessage?: (history: ChatHistoryMessage[]) => Promise<string>;
+  movesText: string;
+  onSendMessage: (
+    history: ChatHistoryMessage[],
+    movesText: string,
+  ) => Promise<string>;
 };
 
 function createMessage(role: MessageRole, content: string): ChatMessage {
@@ -27,7 +35,8 @@ function createMessage(role: MessageRole, content: string): ChatMessage {
 
 export function useAiSupportChat({
   onSendMessage,
-}: UseAiSupportChatProps = {}) {
+  movesText,
+}: UseAiSupportChatProps) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [isSending, setIsSending] = useState(false);
@@ -81,8 +90,7 @@ export function useAiSupportChat({
         }),
       );
 
-      const response = await onSendMessage(history);
-
+      const response = await onSendMessage(history, movesText);
       if (typeof response !== "string" || !response.trim()) {
         throw new Error("AI returned an invalid response.");
       }
@@ -94,7 +102,7 @@ export function useAiSupportChat({
       sendingRef.current = false;
       setIsSending(false);
     }
-  }, [message, dialog, onSendMessage]);
+  }, [message, dialog, onSendMessage, movesText]);
 
   // Enter sends, Shift + Enter creates a new line.
   const handleInputKeyDown = useCallback(
