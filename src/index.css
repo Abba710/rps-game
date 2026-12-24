@@ -198,6 +198,9 @@ body::before {
   --sidebar-accent-foreground: #000000;
   --sidebar-border: #000000;
   --sidebar-ring: #000000;
+
+  /* SAKUGA VAR */
+  --sk-input-width: 300px;
 }
 
 .dark {
